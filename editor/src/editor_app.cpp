@@ -932,8 +932,19 @@ void EditorApp::draw_save_prompt() {
 
 std::string EditorApp::recent_scenes_path() {
     // User-level config, not the CWD (roadmap review): ~/.ignis_editor_recent.json
+    namespace fs = std::filesystem;
     const char* home = std::getenv("HOME");
-    if (home && home[0] != '\0') return std::string(home) + "/.ignis_editor_recent.json";
+    if (home && home[0] != '\0') {
+        const fs::path dir(home);
+        // Sanitize against path injection from a manipulated HOME: require an
+        // absolute path with no traversal components before using it for file I/O.
+        bool safe = dir.is_absolute();
+        for (const auto& comp : dir) {
+            const std::string s = comp.string();
+            if (s == ".." || s == ".") { safe = false; break; }
+        }
+        if (safe) return (dir / ".ignis_editor_recent.json").string();
+    }
     return "editor_recent.json";
 }
 
@@ -2195,8 +2206,9 @@ void EditorApp::draw_console() {
 void EditorApp::draw_console_line(LogLevel level, const std::string& msg) {
     ImGui::TextColored(log_color(level), "[%s] %s", to_string(level), msg.c_str());
     std::vector<EntityId> refs;
-    for (size_t i = 0; i + 1 < msg.size(); ++i) {
-        if (msg[i] != '#') continue;
+    size_t i = 0;
+    while (i + 1 < msg.size()) {
+        if (msg[i] != '#') { ++i; continue; }
         const bool left_ok =
             i == 0 || (!std::isdigit(static_cast<unsigned char>(msg[i - 1])) && msg[i - 1] != '#');
         size_t d = i + 1;
@@ -2205,7 +2217,9 @@ void EditorApp::draw_console_line(LogLevel level, const std::string& msg) {
         if (left_ok && right_ok && d > i + 1) {
             const EntityId id = static_cast<EntityId>(std::stoull(msg.substr(i + 1, d - i - 1)));
             if (scene_->world().alive(id)) refs.push_back(id);
-            i = d - 1;
+            i = d;
+        } else {
+            ++i;
         }
     }
     for (EntityId id : refs) {
