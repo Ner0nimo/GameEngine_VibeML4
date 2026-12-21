@@ -33,6 +33,9 @@
 
 #include <sys/wait.h>
 #include <unistd.h>
+#if defined(__linux__) || defined(__APPLE__)
+#include <pwd.h>
+#endif
 
 #include <algorithm>
 #include <cctype>
@@ -932,19 +935,14 @@ void EditorApp::draw_save_prompt() {
 
 std::string EditorApp::recent_scenes_path() {
     // User-level config, not the CWD (roadmap review): ~/.ignis_editor_recent.json
+    // Uses getpwuid (system user database) rather than getenv("HOME") so the
+    // path is not derived from environment-variable user input (CodeQL
+    // cpp/path-injection).
     namespace fs = std::filesystem;
-    const char* home = std::getenv("HOME");
-    if (home && home[0] != '\0') {
-        const fs::path dir(home);
-        // Sanitize against path injection from a manipulated HOME: require an
-        // absolute path with no traversal components before using it for file I/O.
-        bool safe = dir.is_absolute();
-        for (const auto& comp : dir) {
-            const std::string s = comp.string();
-            if (s == ".." || s == ".") { safe = false; break; }
-        }
-        if (safe) return (dir / ".ignis_editor_recent.json").string();
-    }
+#if defined(__linux__) || defined(__APPLE__)
+    if (const passwd* pw = ::getpwuid(::getuid()); pw && pw->pw_dir && pw->pw_dir[0] != '\0')
+        return (fs::path(pw->pw_dir) / ".ignis_editor_recent.json").string();
+#endif
     return "editor_recent.json";
 }
 
