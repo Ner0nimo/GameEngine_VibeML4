@@ -84,7 +84,7 @@ FetchContent_Declare(cgltf
 FetchContent_Declare(stb
     GIT_REPOSITORY https://github.com/nothings/stb.git
     GIT_TAG 4e9b368bfc071e97206ea5c6adba68dd0cbf8897 # master, pinned
-    GIT_SHALLOW TRUE)
+    GIT_SHALLOW FALSE)
 FetchContent_MakeAvailable(miniaudio cgltf stb)
 
 add_library(ignis_miniaudio_headers INTERFACE)
@@ -124,14 +124,14 @@ FetchContent_Declare(glfw
 FetchContent_Declare(nvrhi
     GIT_REPOSITORY https://github.com/NVIDIA-RTX/NVRHI.git
     GIT_TAG bf0bbd9b666a7297492beb1999a4ddc0dfded143
-    GIT_SHALLOW TRUE)
+    GIT_SHALLOW FALSE)
 FetchContent_Declare(imgui
     GIT_REPOSITORY https://github.com/ocornut/imgui.git
     # docking branch head, 1.93.1 WIP, master-merged; mainline v1.93.0 has no
     # DockSpace/DockBuilder API, needed for dockable panels, issue #56.
     # Re-pin to a tagged 1.93.1+ docking release once available.
     GIT_TAG cf53467ab0db7a783f04b32dd9160e6aa5b720ef
-    GIT_SHALLOW TRUE)
+    GIT_SHALLOW FALSE)
 FetchContent_Declare(imguizmo
     GIT_REPOSITORY https://github.com/CedricGuillemet/ImGuizmo.git
     GIT_TAG 105e4fde45e4e74aae8973d98750820ef7aca7e2
