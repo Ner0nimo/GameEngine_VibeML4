@@ -45,8 +45,8 @@ cmake --preset release && cmake --build --preset release
   actionlint workflow lint; a FetchContent pin audit (every `GIT_TAG` must be a
   40-hex commit SHA over `https://`); and an audit that every workflow
   `uses:` is pinned to a full commit SHA.
-- `CodeQL` (`.github/workflows/codeql.yml`): cpp `security-and-quality` on PRs
-  and weekly; SARIF lands in the Security tab.
+- `CodeQL` (`.github/workflows/codeql.yml`): cpp `security-and-quality` on PRs,
+  pushes, and manual runs; SARIF lands in the Security tab.
 
 Rules for PRs from agents:
 
@@ -57,10 +57,8 @@ Rules for PRs from agents:
 - `.github/CODEOWNERS` requires owner review only for CI/dependency
   infrastructure and the security-critical parsers (core/assets/agent/audio
   sources, fuzz harnesses); general engine code is open to any reviewer.
-- Nightly fuzz runs upload the grown corpora as the `fuzz-corpus-update`
-  artifact; merge those back into `tests/fuzz/corpus/` manually (weekly) so
-  coverage keeps growing. Crash artifacts (`fuzz-crash-artifacts`) are
-  regressions — fix and add them as corpus seeds.
+- Crash artifacts (`fuzz-crash-artifacts`) are regressions — fix and add them
+  as corpus seeds.
 
 ## Architecture
 
