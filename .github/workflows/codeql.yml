@@ -1,8 +1,8 @@
 name: CodeQL
 
 # GitHub code scanning for C++ (security-and-quality query suite). Runs on
-# PRs and pushes that touch code, plus weekly, and uploads SARIF results to
-# the repo's Security tab.
+# PRs and pushes that touch code and uploads SARIF results to the repo's
+# Security tab.
 on:
   push:
     branches: [main]
@@ -30,9 +30,6 @@ on:
       - 'tests/**'
       - 'scenes/**'
       - 'scripts/**'
-  schedule:
-    # Weekly full scan, Monday 06:00 UTC.
-    - cron: '0 6 * * 1'
   workflow_dispatch:
 
 permissions:
